@@ -31,32 +31,18 @@ const THEME_NOTES = {
 };
 
 function candidateBinaryDirs({ platform = process.platform, home = os.homedir() } = {}) {
+  const joinFn = platform === 'win32' ? path.win32.join : path.posix.join;
   if (platform === 'darwin') {
-    return ['/opt/homebrew/bin', '/usr/local/bin', '/usr/bin', path.join(home, '.local', 'bin')];
+    return ['/opt/homebrew/bin', '/usr/local/bin', '/usr/bin', joinFn(home, '.local', 'bin')];
   }
   if (platform === 'win32') {
-    return [path.join(home, 'scoop', 'shims'), 'C:\\ProgramData\\chocolatey\\bin'];
+    return [joinFn(home, 'scoop', 'shims'), 'C:\\ProgramData\\chocolatey\\bin'];
   }
-  return ['/usr/local/bin', '/usr/bin', '/snap/bin', path.join(home, '.local', 'bin')];
-}
-
-function findInDirs(names, dirs, platform = process.platform) {
-  const exts = platform === 'win32' ? ['.exe', '.cmd', '.bat', ''] : [''];
-  for (const dir of dirs) {
-    if (!dir) continue;
-    for (const name of names) {
-      for (const ext of exts) {
-        const full = path.join(dir, name.endsWith(ext) ? name : `${name}${ext}`);
-        try {
-          if (fs.statSync(full).isFile()) return full;
-        } catch {}
-      }
-    }
-  }
-  return null;
+  return ['/usr/local/bin', '/usr/bin', '/snap/bin', joinFn(home, '.local', 'bin')];
 }
 
 export function findChrome({ platform = process.platform, env = process.env, home = os.homedir(), statSync = fs.statSync } = {}) {
+  const joinFn = platform === 'win32' ? path.win32.join : path.posix.join;
   const isFile = p => {
     if (!p) return false;
     try { return statSync(p).isFile(); } catch { return false; }
@@ -73,8 +59,8 @@ export function findChrome({ platform = process.platform, env = process.env, hom
       '/Applications/Chromium.app/Contents/MacOS/Chromium',
       '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',
       '/Applications/Brave Browser.app/Contents/MacOS/Brave Browser',
-      path.join(home, 'Applications', 'Google Chrome.app', 'Contents', 'MacOS', 'Google Chrome'),
-      path.join(home, 'Applications', 'Chromium.app', 'Contents', 'MacOS', 'Chromium')
+      joinFn(home, 'Applications', 'Google Chrome.app', 'Contents', 'MacOS', 'Google Chrome'),
+      joinFn(home, 'Applications', 'Chromium.app', 'Contents', 'MacOS', 'Chromium')
     ];
     for (const c of candidates) {
       if (isFile(c)) return c;
@@ -82,14 +68,14 @@ export function findChrome({ platform = process.platform, env = process.env, hom
   } else if (platform === 'win32') {
     const pf = env.ProgramFiles || 'C:\\Program Files';
     const pf86 = env['ProgramFiles(x86)'] || 'C:\\Program Files (x86)';
-    const local = env.LOCALAPPDATA || path.join(home, 'AppData', 'Local');
+    const local = env.LOCALAPPDATA || joinFn(home, 'AppData', 'Local');
     const candidates = [
-      path.win32.join(pf, 'Google', 'Chrome', 'Application', 'chrome.exe'),
-      path.win32.join(pf86, 'Google', 'Chrome', 'Application', 'chrome.exe'),
-      path.win32.join(local, 'Google', 'Chrome', 'Application', 'chrome.exe'),
-      path.win32.join(pf, 'Microsoft', 'Edge', 'Application', 'msedge.exe'),
-      path.win32.join(pf86, 'Microsoft', 'Edge', 'Application', 'msedge.exe'),
-      path.win32.join(local, 'Chromium', 'Application', 'chrome.exe')
+      joinFn(pf, 'Google', 'Chrome', 'Application', 'chrome.exe'),
+      joinFn(pf86, 'Google', 'Chrome', 'Application', 'chrome.exe'),
+      joinFn(local, 'Google', 'Chrome', 'Application', 'chrome.exe'),
+      joinFn(pf, 'Microsoft', 'Edge', 'Application', 'msedge.exe'),
+      joinFn(pf86, 'Microsoft', 'Edge', 'Application', 'msedge.exe'),
+      joinFn(local, 'Chromium', 'Application', 'chrome.exe')
     ];
     for (const c of candidates) {
       if (isFile(c)) return c;
@@ -100,7 +86,6 @@ export function findChrome({ platform = process.platform, env = process.env, hom
   const dirs = [...pathDirs, ...candidateBinaryDirs({ platform, home })];
   const exts = platform === 'win32' ? ['.exe', '.cmd', '.bat', ''] : [''];
   const names = ['google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser', 'chrome', 'microsoft-edge', 'microsoft-edge-stable', 'msedge'];
-  const joinFn = platform === 'win32' ? path.win32.join : path.join;
   for (const dir of dirs) {
     for (const name of names) {
       for (const ext of exts) {
