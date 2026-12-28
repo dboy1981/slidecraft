@@ -1,0 +1,45 @@
+{
+  "name": "slidecraft",
+  "version": "1.0.0",
+  "description": "Zero-dependency AI presentation skill & engine: design-system deck.json to native editable .pptx, interactive .html, .pdf, and contact-sheet visual QA preview.",
+  "type": "module",
+  "license": "MIT",
+  "author": "dboy1981",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/dboy1981/slidecraft.git"
+  },
+  "keywords": [
+    "agent-skill",
+    "skills",
+    "pptx",
+    "powerpoint",
+    "slides",
+    "presentation",
+    "ooxml",
+    "zero-dependency",
+    "claude-code",
+    "codex",
+    "cursor"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "bin": {
+    "slidecraft": "./bin/slidecraft.mjs"
+  },
+  "exports": {
+    ".": "./skills/slidecraft/scripts/pptx.mjs",
+    "./cli": "./skills/slidecraft/scripts/cli.mjs"
+  },
+  "files": [
+    "bin/",
+    "skills/",
+    "README.md",
+    "README.zh-CN.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  }
+}
